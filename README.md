@@ -27,7 +27,10 @@ El objetivo es que cualquier persona pueda comprobar cada cifra del artículo pa
 
 ## Calculadora
 
-`calculadora/index.html` es una página autónoma: cada persona introduce la fecha y el precio de compra y de venta de su vivienda (y, si quiere, los gastos) y ve qué parte de la ganancia es inflación, la ganancia real y el IRPF con la ley actual frente al que pagaría si se descontara la inflación. Aplica la escala del ahorro de 2026, como si esa ganancia fuera la única renta del ahorro del año, sin exenciones ni coeficientes de abatimiento.
+`calculadora/index.html` es una página autónoma: cada persona introduce la fecha y el precio de compra y de venta de su vivienda (y, si quiere, los gastos) y ve qué parte de la ganancia es inflación, la ganancia real y el IRPF con la ley actual frente al que pagaría si se descontara la inflación. Aplica la escala del ahorro de 2026, como si esa ganancia fuera la única renta del ahorro del año, sin coeficientes de abatimiento.
+
+- Fechas: un mes concreto, un trimestre (media de sus tres meses) o «Todo el año» (media de los doce). Con «Todo el año» 2007 en la compra y «Abr-jun» 2026 en la venta reproduce exactamente el caso de Madrid del artículo (pérdida real de 19.083 €, IRPF de 27.832 €); con «Todo el año» 2002 y septiembre de 2026, el del gráfico 12 (6.948 €, 1 € menos que el artículo porque el precio de venta se introduce redondeado).
+- Exenciones: calcula la de mayores de 65 (art. 33.4.b LIRPF) y la de reinversión en vivienda habitual, proporcional y con el préstamo pendiente restado del importe obtenido (art. 38.1 LIRPF y 41.1 RIRPF). No comprueba los requisitos. Reproduce los 6.070 €, 3.776 €, 3.429 € y 0 € de la tabla del artículo.
 
 - Se genera con `python scripts/construir_calculadora.py`, que incrusta el IPC mensual del INE en la página a partir de `calculadora/plantilla.html`.
 - Desde enero de 2002 usa el índice oficial; antes lo reconstruye hacia atrás con la variación mensual oficial redondeada a un decimal, y la página avisa de que el resultado es aproximado.
@@ -84,6 +87,29 @@ Abre el Excel en Excel o LibreOffice para que se calculen las fórmulas. En la h
 
 ## Gráficos
 
+### Equivalencia con la numeración del artículo
+
+Los scripts y archivos conservan su numeración interna, que es anterior a la versión final del artículo:
+
+| Artículo | Archivo | Script |
+| --- | --- | --- |
+| Gráfico 1 | `13_madrid_evolucion.png` | `madrid_evolucion.py` |
+| Gráfico 2 | `08_ciudades_irpf_sobre_ganancia_real.png` | `ciudades.py` |
+| Gráfico 3 | `01_poder_adquisitivo_1000eur.png` | `graficos.py` |
+| Gráfico 4 | `06_compra_2007_vende_hoy.png` | `vender_con_perdidas.py` |
+| Gráfico 5 | `07_reinversion_vivienda_habitual.png` | `reinversion.py` |
+| Gráfico 6 | `09_ibex_inflacion_por_anio_compra.png` | `acciones.py` |
+| Gráfico 7 | `10_letras_tesoro_real.png` | `letras.py` |
+| Gráfico 8 | `03_depositos_rentabilidad_real.png` | `graficos.py` |
+| Gráfico 9 | `11_intereses_irpf_inflacion.png` | `intereses_agregado.py` |
+| Gráfico 10 | `05_inflacion_en_plusvalias_inmuebles_2024.png` | `graficos.py` |
+| Gráfico 11 | `12_quien_paga_intereses_por_renta.png` | `quien_paga.py` |
+| Gráfico 12 | `04_que_arregla_cada_medida.png` | `graficos.py` |
+
+No se usan en el artículo: `02_tipo_efectivo_ganancia_real.png` y `06_compra_2008_vende_hoy.png`.
+
+### Archivos
+
 | Gráfico | Qué muestra | Tabla de datos |
 | --- | --- | --- |
 | `01_poder_adquisitivo_1000eur.png` | Valor real hoy de 1.000 € guardados sin invertir desde enero de 2002 | `grafico1_poder_adquisitivo_1000eur.csv` |
@@ -98,6 +124,11 @@ Abre el Excel en Excel o LibreOffice para que se calculen las fórmulas. En la h
 | `10_letras_tesoro_real.png` | Letras a 12 meses subastadas de mayo de 2022 a septiembre de 2025: tipo, tipo tras IRPF e inflación durante su vida; Letras en manos de hogares | `grafico10_letras_12m.csv` |
 | `11_intereses_irpf_inflacion.png` | Intereses y Letras declarados en el IRPF 2019-2024, IRPF estimado al 19 % y tipo medio de los depósitos a plazo frente al IPC | `grafico11_intereses_irpf_inflacion.csv` |
 | `12_quien_paga_intereses_por_renta.png` | Declaraciones con intereses en 2024 por tramo de renta, interés medio e IRPF al 19 % | `grafico12_intereses_por_tramo_renta_2024.csv` |
+| `13_madrid_evolucion.png` | Valor de un piso medio de 80 m² en la ciudad de Madrid (2005-2026) frente al precio de compra de 2007 actualizado con el IPC | `grafico13_madrid_evolucion.csv` |
+
+### Supuestos del gráfico 13
+
+Valor tasado medio de la ciudad de Madrid (MIVAU, columna «Total», trimestral) × 80 m², frente al precio de compra de 2007 (media de sus cuatro trimestres: 307.594 €) actualizado con el IPC trimestral. Mínimo en 2014 T3 (189.760 €); el valor no recupera la media de 2007 hasta 2023 T4; último dato, 2026 T2 (433.472 €: +128 % desde el mínimo y +41 % desde 2007, frente a una inflación del 47,1 %). Contraste: el IPV del INE para la Comunidad de Madrid da +40,8 % de 2007 a 2026 T2.
 
 ### Supuestos del gráfico 2
 
@@ -184,7 +215,7 @@ El gráfico 4 usa el caso de 2002 con un 0,5 % de rentabilidad real anual, un es
 - Inflación de cada letra: IPC del mes de la subasta frente al mismo mes del año siguiente. Por eso la serie acaba en la subasta de septiembre de 2025.
 - IRPF del 19 %, primer tramo de la base del ahorro (lo habitual para un ahorrador medio). Con tipos mayores el resultado empeora.
 - Desde mayo de 2022 (primera subasta a 12 meses con tipo positivo) hay 41 subastas: en 23 la letra pagó menos que la inflación y aun así tributó, y en 8 el IRPF convirtió una ganancia real pequeña en pérdida. Solo en 10 queda ganancia real después del impuesto.
-- Letras en manos de hogares e ISFLSH: 17 millones de euros en diciembre de 2021 y 24.428 millones en diciembre de 2023 (valor facial).
+- Letras en manos de hogares e ISFLSH: 17 millones de euros en diciembre de 2021 y 24.428 millones en diciembre de 2023 (valor facial). El script las calcula para el texto, pero desde la revisión de diciembre de 2026 ya no las dibuja: el gráfico es una barra por subasta con la ganancia o pérdida real tras el IRPF, (1 + interés × 0,81) / (1 + inflación) − 1.
 
 ### Supuestos del gráfico 11
 
@@ -215,6 +246,20 @@ Antes de publicar, el repositorio pasó una auditoría independiente en solo lec
 Segunda ronda (23-11-2026, gráficos 6 a 12 y calculadora): informe completo en `auditorias/2026-11-23_gemini_segunda_ronda.md`. Sin errores críticos; verificó a mano las cifras principales de cada gráfico. Correcciones incorporadas: titular del gráfico 11 («en años en que el depósito medio perdió frente a la inflación»), redondeo del tipo de 2023 en ese gráfico (1,11 %), dato del 26,5 % del importe en el gráfico 12 y nota sobre el uso del IPC de 1961-2001. Limitaciones que el propio informe declara: no ejecutó los scripts ni redescargó las fuentes; revisó la coherencia interna sobre extractos.
 
 Revisiones del borrador del artículo (24-11-2026): `auditorias/2026-11-24_revision_borrador_1.md` y `auditorias/2026-11-24_revision_borrador_2.pdf`. Correcciones incorporadas en el repositorio: la pérdida real de quien invirtió en el IBEX en 2007 es del 13 % de su poder adquisitivo (antes se expresaba, mal, como 19 %: eran 9.598 € de pérdida real por cada 50.000 € nominales invertidos) y el pie del gráfico 4 ya no remite al gráfico 2.
+
+Revisión del 10-12-2026 (Muse): `auditorias/2026-12-10_revision_muse.md`. Recalculó las cifras principales y todas cuadran. Cambios incorporados:
+
+- Las pérdidas y ganancias reales se declaran en euros de la fecha de venta (artículo y pies de los gráficos 2, 4 y 5).
+- Fecha de corte explícita en el artículo («datos hasta septiembre de 2026; vivienda, 2.º trimestre de 2026»).
+- Gráfico 10 (plusvalías de 2024) presentado como estimación: cada barra supone una misma tenencia para todas las ventas y no descuenta pérdidas compensables.
+- Gráfico 2 (ciudades): leyenda de las casillas sin ganancia en euros, nota sobre Palma 2007 y, en el texto, picos del 65-93 % y 10 de 15 ciudades para compras de 2010.
+- Gráfico 5 (reinversión): mismo orden que la tabla del artículo, que ahora incluye el caso con hipoteca pendiente y el de mayores de 65.
+- Gráfico 9 (intereses): 2019 y 2020 marcados como referencia fuera del total; IRPF por año con un decimal para que la suma dé 2.202,3 M€ (antes, al sumar las cifras redondeadas salía 2.203).
+- Gráfico 7 (Letras): rehecho como una barra por subasta, legible en móvil.
+- Gráfico 4: aclara que en Álava la cuota es cero porque, con el coeficiente foral, la ganancia sale negativa. Gráfico 6: «sin dividendos» en el subtítulo.
+- Artículo: aclaración de las dos series de depósitos (operaciones nuevas en el gráfico 8, saldos vivos en el 9), cita literal y contexto de la STC 27/1981 (FJ 6) y de la STC 221/1992 (FJ 5 y 6), plusvalía municipal, coeficientes de abatimiento, glosario, resumen inicial y «mecanismo» en lugar de «trampa».
+- Calculadora: periodos (año y trimestre) y exenciones, como se explica en su sección.
+- No se adoptó el cambio de 2.202 a 2.203 M€: 11.591 × 19 % = 2.202,3; la diferencia venía del redondeo de las etiquetas.
 
 ## Notas de metodología
 

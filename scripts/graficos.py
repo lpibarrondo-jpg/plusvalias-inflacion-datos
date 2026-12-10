@@ -308,7 +308,7 @@ def tabla_inflacion_inmuebles():
 
 def grafico_inflacion_inmuebles(filas):
     fig, ax = plt.subplots(figsize=(12, 6.2), dpi=150)
-    fig.subplots_adjust(left=0.28, right=0.95, top=0.68, bottom=0.2)
+    fig.subplots_adjust(left=0.28, right=0.95, top=0.62, bottom=0.2)
     gan = filas[0]["ganancia_gravada"] / 1e9
     y = list(range(len(filas)))[::-1]
     for yi, f in zip(y, filas):
@@ -323,11 +323,11 @@ def grafico_inflacion_inmuebles(filas):
     ax.set_xlim(0, gan * 1.32); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
     c = filas[-1]
-    fig.text(0.04, 0.92, f"Entre el {es(filas[0]['pct_inflacion'] * 100)} % y el {es(c['pct_inflacion'] * 100)} % de las plusvalías inmobiliarias de 2024 sería inflación",
-             fontsize=20, fontweight="bold", ha="left")
+    fig.text(0.04, 0.92, f"Estimación: entre el {es(filas[0]['pct_inflacion'] * 100)} % y el {es(c['pct_inflacion'] * 100)} % de las plusvalías inmobiliarias de 2024 sería inflación",
+             fontsize=17.5, fontweight="bold", ha="left")
     fig.text(0.04, 0.86, f"Ganancias por venta de inmuebles declaradas en el IRPF de 2024 sin exenciones: {es(gan, 1)} mil millones de €. "
-             "\nEn naranja, la parte que solo compensa la subida de precios desde la compra, según los años de tenencia.\n"
-             f"Con la tenencia media oficial, el IRPF sobre esa parte rondaría {es(c['irpf_sobre_inflacion_21'] / 1e9, 1)} mil millones de € (estimación, sin compensar pérdidas).",
+             "\nEn naranja, la parte que solo compensa la subida de precios. Cada barra supone que todas las ventas tuvieron esa tenencia:\nla AEAT no publica cuánto tiempo se tuvo cada inmueble, así que es un rango, no una medición. "
+             f"Con la tenencia media oficial,\nel IRPF sobre esa parte rondaría {es(c['irpf_sobre_inflacion_21'] / 1e9, 1)} mil millones de € (sin descontar las pérdidas que se compensan).",
              fontsize=12, color=TINTA2, ha="left", va="top", linespacing=1.45)
     pie(fig, "Fuente: AEAT, Estadística de los declarantes del IRPF 2024, bloque V (inmuebles, operaciones sin beneficio fiscal); "
              "Colegio de Registradores, Anuario ERI 2024\n(periodo medio de posesión 17,7 años); INE (IPC). IRPF estimado al 21 % (rango 19-23 %). "

@@ -1,4 +1,5 @@
-"""Gráfico 10: Letras del Tesoro a 12 meses: rentabilidad real antes y después del IRPF, y el boom de ahorradores.
+"""Gráfico 10 (7 en el artículo): Letras del Tesoro a 12 meses: rentabilidad real después del IRPF, subasta a subasta.
+Las tenencias de los hogares se calculan para el texto del artículo, no se dibujan.
 
 Tipos: Banco de España, cuadro ti_1_4 (mercado primario, Letras a 12 meses, tipo marginal de cada subasta).
 Tenencias de hogares: Banco de España, Boletín Estadístico, cuadro 22.3 (Letras, cartera firme por tenedores,
@@ -62,47 +63,50 @@ def tabla():
     return filas
 
 def grafico(filas, hog):
-    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(13, 10.5), dpi=150, gridspec_kw=dict(height_ratios=[2.3, 1], hspace=0.38), sharex=True)
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.75, bottom=0.145)
-    xs = [date.fromisoformat(f["fecha_subasta"]) for f in filas]
-    tipo = [f["rendimiento"] * 100 for f in filas]
-    neto = [f["rendimiento"] * (1 - TIPO_IRPF) * 100 for f in filas]
-    infl = [f["inflacion_12m"] * 100 for f in filas]
-    ax.fill_between(xs, neto, infl, where=[i > n for i, n in zip(infl, neto)], color=NARANJA, alpha=0.18, lw=0, step="mid",
-                    label="Pierde poder adquisitivo después del IRPF")
-    ax.step(xs, infl, where="mid", color=NARANJA, lw=2.4, label="Inflación durante la vida de la letra")
-    ax.step(xs, tipo, where="mid", color=RAMPA[1], lw=2.2, label="Lo que paga la letra")
-    ax.step(xs, neto, where="mid", color=RAMPA[3], lw=2.2, ls=(0, (4, 2)), label="Lo que queda tras el IRPF (19 %)")
+    """Una barra por subasta: lo que ganó o perdió el ahorrador en poder adquisitivo después del IRPF."""
+    from matplotlib.patches import Patch
+    COL = {"pérdida real antes de impuestos": TINTA2, "ganancia real convertida en pérdida por el IRPF": NARANJA,
+           "ganancia real tras impuestos": RAMPA[1]}
+    MESL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+    fig, ax = plt.subplots(figsize=(13, 7.8), dpi=150)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.71, bottom=0.2)
+    xs = list(range(len(filas)))
+    ys = [f["real_despues_irpf"] * 100 for f in filas]
+    ax.bar(xs, ys, width=0.78, color=[COL[f["categoria"]] for f in filas], zorder=3)
+    ax.axhline(0, color=TINTA, lw=1.2, zorder=4)
+    ax.set_ylim(min(ys) - 0.3, 2.9); ax.set_yticks([-3, -2, -1, 0, 1])
+    etiquetas = []
+    for k, f in enumerate(filas):
+        d = date.fromisoformat(f["fecha_subasta"])
+        etiquetas.append(f"{MES[d.month - 1]}\n{d.year}" if k == 0 or k > 3 and d.month in (1, 7) and date.fromisoformat(filas[k - 1]["fecha_subasta"]).month != d.month else "")
+    ax.set_xticks(xs); ax.set_xticklabels(etiquetas, fontsize=10.5)
+    ax.tick_params(axis="x", length=0); ax.set_xlim(-0.8, len(filas) - 0.2)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{es(v)} %"))
-    ax.set_ylim(0, max(infl + tipo) * 1.3)
-    ax.set_xlim(date(2022, 3, 1), date(2026, 11, 1))
-    ax.grid(axis="y", color=GRID, lw=0.8); ax.tick_params(labelsize=10.5)
-    for s in ("top", "right"): ax.spines[s].set_visible(False)
-    ax.legend(loc="upper left", frameon=False, fontsize=10.2, ncol=2)
-    ax.set_title("Letras a 12 meses, por fecha de subasta", loc="left", fontsize=12, color=TINTA2, pad=8)
-    hx = [d for d, v in hog if d >= date(2022, 3, 1)]; hv = [v for d, v in hog if d >= date(2022, 3, 1)]
-    ax2.bar(hx, hv, width=25, color=RAMPA[2])
-    ax2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{es(v)} mm €"))
-    ax2.grid(axis="y", color=GRID, lw=0.8); ax2.tick_params(labelsize=10.5)
-    for s in ("top", "right"): ax2.spines[s].set_visible(False)
-    ax2.set_title("Letras en manos de los hogares (miles de millones de euros, valor facial)", loc="left", fontsize=12, color=TINTA2, pad=8)
-    ax2.xaxis.set_major_locator(mdates.YearLocator()); ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.grid(axis="y", color=GRID, lw=0.8, zorder=0); ax.tick_params(axis="y", labelsize=10.5, length=0)
+    for s_ in ("top", "right", "left", "bottom"): ax.spines[s_].set_visible(False)
+    ax.set_ylabel("Ganancia o pérdida de poder adquisitivo tras el IRPF", fontsize=11, color=TINTA2)
     n = len(filas)
     n_antes = sum(f["categoria"].startswith("pérdida") for f in filas)
     n_conv = sum(f["categoria"].startswith("ganancia real convertida") for f in filas)
+    n_gan = n - n_antes - n_conv
+    ax.legend(handles=[Patch(color=TINTA2, label=f"La Letra ya pagaba menos que la inflación ({n_antes})"),
+                       Patch(color=NARANJA, label=f"Pagaba algo más que la inflación, pero el IRPF la dejó en pérdida ({n_conv})"),
+                       Patch(color=RAMPA[1], label=f"Le quedó algo de ganancia real tras el IRPF ({n_gan})")],
+              loc="upper right", frameon=False, fontsize=10.5)
     h21 = next(v for d, v in hog if d.year == 2021 and d.month == 12)
     h23 = next(v for d, v in hog if d.year == 2023 and d.month == 12)
+    ult = date.fromisoformat(filas[-1]["fecha_subasta"])
     fig.text(0.04, 0.955, f"Letras del Tesoro: en {n_antes + n_conv} de {n} subastas el ahorrador perdió poder adquisitivo tras pagar IRPF",
              fontsize=19, fontweight="bold", ha="left", va="top")
-    fig.text(0.04, 0.905,
-             f"Subastas a 12 meses desde mayo de 2022 (primer tipo positivo). En {n_antes} la letra ya pagaba menos que la inflación y aun así tributó; "
-             f"en otras {n_conv},\nel IRPF convirtió una pequeña ganancia real en pérdida. "
-             f"Mientras, los hogares pasaron de tener {es(h21 * 1000)} millones de euros en Letras (diciembre de 2021)\na "
-             f"{es(h23)} mil millones (diciembre de 2023). El Estado es a la vez quien paga ese interés y quien lo grava.",
+    fig.text(0.04, 0.9,
+             f"Cada barra es una subasta de Letras a 12 meses, de mayo de 2022 (primer tipo positivo) a {MESL[ult.month - 1]} de {ult.year}. Mide cuánto\n"
+             "ganó o perdió el ahorrador en poder adquisitivo al vencer la Letra, después de pagar el 19 % de IRPF sobre los intereses.\n"
+             "Por debajo de cero, terminó pudiendo comprar menos que al empezar.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
-    pie(fig, "Fuente: Banco de España (tipo marginal de las subastas de Letras a 12 meses, cuadro ti_1_4; Letras por tenedores, Boletín Estadístico, cuadro 22.3); "
-             "INE (IPC, del mes de la\nsubasta al mismo mes del año siguiente). IRPF del 19 % (primer tramo del ahorro). "
-             f"Sin comisiones; tipo marginal, muy próximo al medio.\nDatos y código: {REPO}")
+    pie(fig, "Fuente: Banco de España (tipo marginal de las subastas de Letras a 12 meses, cuadro ti_1_4) e INE (IPC, del mes de la subasta al mismo mes del año siguiente).\n"
+             "Rentabilidad real = (1 + interés × 0,81) / (1 + inflación) − 1, con interés = tipo × 364/360. IRPF del 19 % (primer tramo del ahorro). Sin comisiones.\n"
+             f"Datos y código: {REPO}")
     fig.savefig(SALIDA / "10_letras_tesoro_real.png")
     plt.close(fig)
     return n, n_antes, n_conv, h21, h23

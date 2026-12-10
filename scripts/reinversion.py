@@ -35,9 +35,9 @@ def escenarios():
                           irpf=round(cuota)))
     add("No reinvierte: pasa a vivir de alquiler (menor de 65)", 0)
     add("Segunda vivienda: no hay exención", 0)
-    add("Se muda a una vivienda de 200.000 €", 200_000)
     add("Se muda a una vivienda de 150.000 €", 150_000)
-    add("Igual, con 60.000 € de hipoteca pendiente", 150_000, pend=60_000)
+    add("La misma, con 60.000 € de hipoteca pendiente", 150_000, pend=60_000)
+    add("Se muda a una vivienda de 200.000 €", 200_000)
     add(f"Compra otra de {es(venta)} € o más", venta)
     add("Mayor de 65 que vende su vivienda habitual", 0, exento_65=True)
     v13, g13, r13 = operacion(2013)
@@ -48,7 +48,7 @@ def escenarios():
 
 def grafico(filas):
     fig, ax = plt.subplots(figsize=(12, 8.6), dpi=150)
-    fig.subplots_adjust(left=0.41, right=0.8, top=0.74, bottom=0.15)
+    fig.subplots_adjust(left=0.41, right=0.8, top=0.64, bottom=0.15)
     y = list(range(len(filas)))[::-1]
     tope = max(f["irpf"] for f in filas)
     for yi, f in zip(y, filas):
@@ -71,10 +71,9 @@ def grafico(filas):
     fig.text(0.04, 0.955, "La exención por reinversión salva al que sube de casa, no al que baja",
              fontsize=19.5, fontweight="bold", ha="left", va="top")
     fig.text(0.04, 0.9,
-             f"Vivienda de 200.000 € comprada en 2007 y vendida hoy por {es(b['precio_venta'])} € (evolución media del INE). "
-             f"Ganancia en euros: {es(b['ganancia_nominal'])} €.\nEn términos reales, una pérdida de {es(-b['resultado_real'])} €. "
-             "Si reinvierte menos de lo obtenido, la ley solo exime la parte proporcional de la ganancia,\n"
-             "así que quien se muda a una vivienda más barata sigue pagando IRPF por una ganancia que la inflación ya se ha comido.\n"
+             f"Vivienda de 200.000 € comprada en 2007 y vendida en 2026 T2 por {es(b['precio_venta'])} € (evolución media del INE). "
+             f"Ganancia en euros: {es(b['ganancia_nominal'])} €.\nEn términos reales, una pérdida de {es(-b['resultado_real'])} € (en euros de 2026). "
+             "Si reinvierte menos de lo obtenido, la ley solo exime\nla parte proporcional de la ganancia, así que quien se muda a una vivienda más barata sigue pagando IRPF\npor una ganancia que la inflación ya se ha comido. "
              f"Mientras, quien compró en 2013 gana {es(filas[-1]['resultado_real'])} € reales y, si compra otra más cara, no paga nada.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: INE (IPV e IPC); arts. 33.4.b y 38.1 de la Ley 35/2006 del IRPF y art. 41.1 de su Reglamento (BOE). Escala del ahorro 2026 de territorio común.\n"

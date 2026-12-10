@@ -41,11 +41,16 @@ def grafico(filas):
     ax.bar(x, irpf, width=0.3, color=NARANJA, label="IRPF sobre esos intereses (al 19 %, mínimo)", zorder=4)
     for f, xi, tot, ir in zip(filas, x, [p + q for p, q in zip(a, b)], irpf):
         ax.text(xi, tot + 90, f"{es(tot)} M€", ha="center", va="bottom", fontsize=11, color=TINTA2)
-        ax.text(xi, ir + 60, f"{es(ir)}", ha="center", va="bottom", fontsize=10.5, color=NARANJA, fontweight="bold")
+        ax.text(xi, ir + 60, f"{es(ir, 1)}", ha="center", va="bottom", fontsize=10.5, color=NARANJA, fontweight="bold")
         neg = f["tipo_depositos_plazo_saldos"] < f["ipc_medio_anual"]
         ax.text(xi, -0.075, f"Depósito: {es(f['tipo_depositos_plazo_saldos'], 2)} %\nIPC: {es(f['ipc_medio_anual'], 1)} %",
                 transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=10,
                 color=NARANJA if neg else MUTED, fontweight="bold" if neg else "normal", linespacing=1.3)
+    ref = [xi for xi in x if xi < 2021]
+    if ref:
+        ax.axvspan(min(ref) - 0.45, max(ref) + 0.45, color=GRID, alpha=0.55, lw=0, zorder=1)
+        ax.text((min(ref) + max(ref)) / 2, 0.42, "Solo referencia:\nfuera del total", transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=10.5, color=TINTA2)
     ax.set_xticks(x, [str(v) for v in x], fontsize=12)
     ax.tick_params(axis="x", pad=2, length=0)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{es(v)} M€"))
@@ -61,7 +66,8 @@ def grafico(filas):
              f"Los declarantes del IRPF ingresaron {es(tot)} millones de euros en intereses y Letras del Tesoro en esos cuatro años. "
              "En todos ellos, el tipo medio\nde los depósitos a plazo de los hogares estuvo por debajo de la inflación: de media, "
              "ese dinero no hizo más que intentar compensar la subida de precios.\nY aun así tributó como si fuera renta. "
-             "Debajo de cada año: tipo medio de los depósitos a plazo frente al IPC medio (en naranja, cuando pierde).",
+             "Debajo de cada año: tipo medio de los depósitos a plazo frente al IPC medio (en naranja, cuando pierde).\n"
+             "2019 y 2020 se muestran solo como referencia: el total y el IRPF del titular son de 2021-2024.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: AEAT, Estadística de los declarantes del IRPF 2019-2024, partidas 027 y 030, total del territorio de régimen común (sin País Vasco ni Navarra). "
              "IRPF estimado al\n19 %, el tipo mínimo del ahorro: cota inferior. No incluye las retenciones del 19 % de quienes no declaran. "

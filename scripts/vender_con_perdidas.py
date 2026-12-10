@@ -122,9 +122,9 @@ def grafico(filas, ej, ventas):
            f"Punto oscuro: descontada la inflación ({es(nac['inflacion'] * 100, 1)} %).",
            f"La barra naranja es lo que se come la inflación. En {n_alerta} de los {n_comun} territorios de régimen común el precio sube en euros",
            "pero baja en términos reales, y aun así el IRPF grava la diferencia nominal como ganancia.",
-           f"Ejemplo, España: casa de {es(e['precio_compra'])} € vendida hoy por {es(e['precio_venta'])} € → {es(e['irpf_comun'])} € de IRPF "
-           f"con una pérdida real de {es(-e['resultado_real'])} €.",
-           "La misma operación en Álava, que actualiza el valor de compra con la inflación, no paga nada."]
+           f"Ejemplo, España: casa de {es(e['precio_compra'])} € vendida en {filas[0]['periodo_venta'][:4]} por {es(e['precio_venta'])} € → {es(e['irpf_comun'])} € de IRPF "
+           f"con una pérdida real de {es(-e['resultado_real'])} € (en euros de {filas[0]['periodo_venta'][:4]}).",
+           "La misma operación en Álava no paga nada: el coeficiente foral actualiza el precio de compra y la ganancia sale negativa."]
     fig.text(0.04, 0.905, "\n".join(sub), fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: INE, Índice de Precios de Vivienda (base 2015) e IPC; Decreto Foral 41/2025 de Álava (coeficientes 2026). Índices medios a calidad constante:\n"
              "cada vivienda concreta puede variar. IRPF: escala del ahorro 2026 de territorio común, sin gastos ni exenciones (reinversión en vivienda habitual, mayores de 65).\n"

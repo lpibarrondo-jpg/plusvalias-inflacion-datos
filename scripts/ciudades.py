@@ -87,7 +87,7 @@ def grafico(filas, ult):
             f = next(f for f in filas if f["ciudad"] == c and f["anio_compra"] == y)
             bg, fg = color(f)
             ax.add_patch(plt.Rectangle((j - 0.48, i - 0.46), 0.96, 0.92, color=bg, lw=0))
-            if f["categoria"] == "sin ganancia": txt = "sin ganancia"
+            if f["categoria"] == "sin ganancia": txt = "vale menos euros:\nsin IRPF"
             elif f["categoria"] == "paga con pérdida real": txt = f"pierde y paga\n{es(f['irpf'])} €"
             elif f["irpf_sobre_ganancia_real"] >= 1: txt = f"gana {es(f['ganancia_real'])} € reales\ny paga {es(f['irpf'])} €"
             else: txt = f"{es(f['irpf_sobre_ganancia_real'] * 100)} %"
@@ -114,10 +114,10 @@ def grafico(filas, ult):
                                                                     Patch(facecolor=GRIS, label="Sin ganancia en euros")]
     ax.legend(handles=hand, loc="upper left", bbox_to_anchor=(-0.17, -0.01), ncol=6, frameon=False, fontsize=10,
               handlelength=1.2, handleheight=1.2, columnspacing=1.2)
-    pie(fig, f"Fuente: Ministerio de Vivienda y Agenda Urbana, valor tasado medio de la vivienda libre en municipios de más de 25.000 habitantes "
-             f"(compra: media del año;\nventa: {ult[:4]} T{ult[-1]}); INE (IPC). Valor de tasación, no precio de venta; media de cada ciudad, no de cada piso. "
-             "IRPF: escala del ahorro 2026, sin gastos\nni exenciones (reinversión en vivienda habitual, mayores de 65). "
-             f"Datos y código: {REPO}")
+    pie(fig, f"Fuente: Ministerio de Vivienda y Agenda Urbana, valor tasado medio de la vivienda libre (compra: media del año; venta: {ult[:4]} T{ult[-1]}); INE (IPC). "
+             "Valor de tasación,\nno precio de venta; media de cada ciudad, no de cada piso. IRPF: escala del ahorro 2026, sin gastos ni exenciones. "
+             "Ganancias reales en euros de la fecha de venta.\n"
+             f"Palma 2007: la ganancia real es casi nula, por eso el IRPF la multiplica. Datos y código: {REPO}")
     fig.savefig(SALIDA / "08_ciudades_irpf_sobre_ganancia_real.png")
     plt.close(fig)
 

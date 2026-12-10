@@ -96,12 +96,12 @@ def grafico(filas, venta, ix):
     fig.text(0.04, 0.955, f"En bolsa, igual: en {n_mitad} de {len(filas)} años de compra, el IRPF se lleva más de la mitad de la ganancia real",
              fontsize=19.5, fontweight="bold", ha="left", va="top")
     fig.text(0.04, 0.905,
-             f"50.000 € invertidos en el IBEX 35 a lo largo de cada año y vendidos a cierre de {mes} de {venta[:4]}. "
-             "Encima de cada barra: IRPF dividido entre la ganancia real.\n"
-             f"En {n_todo} años (1998-2000, burbuja puntocom, y 2006-2007) el impuesto supera toda la ganancia real o se paga con pérdida real: "
-             f"quien invirtió en 2007\ngana un {es(y07['ganancia_nominal'] / INVERSION * 100)} % en euros, pierde un "
+             f"50.000 € invertidos en el IBEX 35 (índice de precios, sin dividendos) a lo largo de cada año y vendidos a cierre de {mes} de {venta[:4]}.\n"
+             "Encima de cada barra: IRPF dividido entre la ganancia real. "
+             f"En {n_todo} años (1998-2000, burbuja puntocom, y 2006-2007) el impuesto supera toda la ganancia\nreal o se paga con pérdida real: "
+             f"quien invirtió en 2007 gana un {es(y07['ganancia_nominal'] / INVERSION * 100)} % en euros, pierde un "
              f"{es((1 - y07['valor_venta'] / (INVERSION * (1 + y07['inflacion_acumulada']))) * 100)} % en poder adquisitivo y paga {es(y07['irpf'])} € de IRPF. "
-             "Sobre el papel, el tipo es del 19 % al 23 %;\nsobre la ganancia real nunca baja del 23 %, y para quien compró cerca de una burbuja se dispara.",
+             "\nSobre el papel, el tipo es del 19 % al 23 %; sobre la ganancia real nunca baja del 23 %, y para quien compró cerca de una burbuja se dispara.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: Banco de España, Boletín Estadístico, cuadro 22.25 (IBEX 35 a fin de mes; Sociedad Rectora de la Bolsa de Madrid); INE (IPC; antes de 2002, encadenado\n"
              "con la variación mensual oficial). Índice de precios sin dividendos (los dividendos tributan cada año aparte). 12 aportaciones iguales por año. "
