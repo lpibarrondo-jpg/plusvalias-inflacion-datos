@@ -23,7 +23,69 @@ AZUL = "#2a78d6"
 RAMPA = ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]
 plt.rcParams.update({"font.family": FUENTE, "text.color": TINTA, "axes.labelcolor": TINTA2,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": EJE,
-                     "figure.facecolor": SUP, "axes.facecolor": SUP, "savefig.facecolor": SUP})
+                     "figure.facecolor": SUP, "axes.facecolor": SUP, "savefig.facecolor": SUP, "font.size": 12})
+
+# ---------- Legibilidad (revisión de diciembre de 2026) ----------
+# Los gráficos se ven a menudo en el móvil, a un tercio de su tamaño. El texto secundario (subtítulos, notas,
+# ejes, leyendas: todo lo que está por debajo de 13 pt) se agranda un 18 %; los titulares no cambian.
+import textwrap
+from matplotlib.font_manager import FontProperties
+import matplotlib.figure, matplotlib.transforms
+ESCALA_TEXTO = 1.18
+_set_size_original = FontProperties.set_size
+def _set_size_legible(self, size):
+    if isinstance(size, (int, float)) and size < 13:
+        size = min(size * ESCALA_TEXTO, 14.5)
+    _set_size_original(self, size)
+FontProperties.set_size = _set_size_legible
+
+def _revisar_textos(fig):
+    """Avisa si algún texto se sale de la figura o un texto de figura pisa el área de un gráfico."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer(); W, H = fig.bbox.width, fig.bbox.height
+    ejes = [ax.get_window_extent(r) for ax in fig.axes]
+    for t in fig.findobj(matplotlib.text.Text):
+        if not t.get_visible() or not t.get_text().strip(): continue
+        b = t.get_window_extent(r)
+        if b.x0 < -2 or b.x1 > W + 2 or b.y0 < -2 or b.y1 > H + 2:
+            print(f"  AVISO fuera de la figura: {t.get_text()[:60]!r}")
+        if t.figure is fig and t.axes is None and t in fig.texts:
+            for e in ejes:
+                if b.overlaps(e) and b.y0 < e.y1 - 4 and b.y1 > e.y0 + 4:
+                    print(f"  AVISO texto sobre el gráfico: {t.get_text()[:60]!r}")
+def _ajustar_textos(fig):
+    """Reparte en líneas los textos de figura que no caben y recoloca los ejes entre cabecera y nota."""
+    fig.canvas.draw(); r = fig.canvas.get_renderer(); W = fig.bbox.width
+    for t in fig.texts:
+        b = t.get_window_extent(r)
+        if b.x1 <= W * 0.975 or not t.get_text().strip(): continue
+        palabras = " ".join(t.get_text().split()).split(" ")
+        for n in range(160, 30, -3):
+            t.set_text("\n".join(textwrap.wrap(" ".join(palabras), n)))
+            if t.get_window_extent(r).x1 <= W * 0.975: break
+    if not fig.axes: return
+    for _ in range(3):
+        fig.canvas.draw(); r = fig.canvas.get_renderer(); H = fig.bbox.height
+        pos = [ax.get_position() for ax in fig.axes]
+        a0, a1 = min(p_.y0 for p_ in pos) * H, max(p_.y1 for p_ in pos) * H
+        U = matplotlib.transforms.Bbox.union([ax.get_tightbbox(r) for ax in fig.axes])
+        centro = (a0 + a1) / 2
+        cab = [t.get_window_extent(r).y0 for t in fig.texts if t.get_text().strip() and t.get_window_extent(r).y0 > centro]
+        nota = [t.get_window_extent(r).y1 for t in fig.texts if t.get_text().strip() and t.get_window_extent(r).y1 < centro]
+        tope = (min(cab) - 0.012 * H) if cab else H
+        suelo = (max(nota) + 0.012 * H) if nota else 0
+        arriba, abajo = U.y1 - a1, a0 - U.y0
+        n1 = min(a1, tope - arriba); n0 = max(a0, suelo + abajo)
+        if abs(n1 - a1) < 1 and abs(n0 - a0) < 1: break
+        for ax, p_ in zip(fig.axes, pos):
+            f = lambda y: n0 + (y * H - a0) * (n1 - n0) / (a1 - a0)
+            ax.set_position([p_.x0, f(p_.y0) / H, p_.width, (f(p_.y1) - f(p_.y0)) / H])
+
+_savefig_original = matplotlib.figure.Figure.savefig
+def _savefig_revisado(self, fname, *a, **k):
+    print("Guardando", pathlib.Path(str(fname)).name); _ajustar_textos(self); _revisar_textos(self)
+    return _savefig_original(self, fname, *a, **k)
+matplotlib.figure.Figure.savefig = _savefig_revisado
 
 def es(x, dec=0):
     """Formato numérico español: 1.234,5"""
@@ -55,7 +117,10 @@ def cuota_ahorro(base):
     return cuota
 
 def pie(fig, texto):
-    fig.text(0.04, 0.035, texto, fontsize=9.5, color=MUTED, ha="left", va="bottom", linespacing=1.5)
+    # Se reparte en líneas según el ancho de la figura, para que la nota más grande no se salga.
+    ancho = int(fig.get_figwidth() * 72 * 0.92 / (9.5 * ESCALA_TEXTO * 0.53))
+    lineas = textwrap.wrap(" ".join(texto.split()), ancho)
+    fig.text(0.04, 0.035, "\n".join(lineas), fontsize=9.5, color=MUTED, ha="left", va="bottom", linespacing=1.45)
 
 # ---------- Gráfico 1: poder adquisitivo de 1.000 € desde enero de 2002 ----------
 def grafico_poder_adquisitivo():
@@ -69,15 +134,15 @@ def grafico_poder_adquisitivo():
     fig, ax = plt.subplots(figsize=(12, 6.75), dpi=150)
     fig.subplots_adjust(left=0.08, right=0.95, top=0.80, bottom=0.17)
     ax.axvspan(2021 + 2 / 12, 2023 + 11 / 12, color=GRID, alpha=0.6, lw=0, zorder=0)
-    ax.text(2022.55, 1015, "Brote inflacionario\n2021-2023", ha="center", va="top", fontsize=10, color=TINTA2)
+    ax.text(2022.55, 1060, "Brote inflacionario\n2021-2023", ha="center", va="top", fontsize=10, color=TINTA2)
     ax.plot(xs, ys, color=AZUL, lw=2.4, solid_capstyle="round", zorder=3)
     ax.scatter([xs[0], xs[-1]], [ys[0], ys[-1]], s=60, color=AZUL, edgecolor=SUP, linewidth=2, zorder=4)
     ax.annotate("1.000 € en enero de 2002", (xs[0], ys[0]), xytext=(12, 0), textcoords="offset points",
                 fontsize=11, color=TINTA2, va="center")
     ax.annotate(f"{es(ys[-1])} €\n{ULT_TXT}", (xs[-1], ys[-1]), xytext=(12, 0), textcoords="offset points",
                 fontsize=13, fontweight="bold", color=TINTA, ha="left", va="center")
-    ax.set_xlim(2001.6, 2029.6); ax.set_ylim(500, 1040)
-    ax.set_yticks(range(500, 1001, 100)); ax.set_yticklabels([f"{es(v)} €" for v in range(500, 1001, 100)])
+    ax.set_xlim(2001.6, 2029.6); ax.set_ylim(0, 1080)
+    ax.set_yticks(range(0, 1001, 250)); ax.set_yticklabels([f"{es(v)} €" for v in range(0, 1001, 250)])
     ax.set_xticks(range(2002, 2027, 4))
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
     for s in ("top", "right", "left"): ax.spines[s].set_visible(False)

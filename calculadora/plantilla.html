@@ -52,7 +52,7 @@ header { display: grid; gap: 14px; max-width: 780px; }
 h1 { font: 900 clamp(34px, 6vw, 58px)/1.0 var(--display); margin: 0; text-wrap: balance; letter-spacing: -.035em; }
 h1 em { font-style: normal; color: var(--infl); }
 .lede { margin: 0; color: var(--muted); font-size: 17px; max-width: 64ch; }
-.grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
 .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 22px; display: grid; gap: 20px; }
 fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -64,8 +64,16 @@ input, select { font: 500 16px/1.2 var(--mono); color: var(--ink); background: v
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .eur { position: relative; }
 .eur input { padding-right: 28px; }
+select { font-size: 15px; padding-right: 4px; }
 .eur::after { content: "€"; position: absolute; right: 10px; bottom: 10px; color: var(--muted); font: 500 16px/1.2 var(--mono); pointer-events: none; }
 .hint { font-size: 12px; color: var(--muted); margin: 0; }
+.ejemplo { margin: 0; justify-self: start; font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--infl); border: 1px solid var(--infl); border-radius: 999px; padding: 6px 12px; }
+.avisos { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.avisos li { padding-left: 16px; position: relative; }
+.avisos li::before { content: "+"; position: absolute; left: 0; color: var(--infl); font-weight: 800; }
+.avisos li.fuerte { color: var(--ink); font-weight: 600; }
+.result.caducado > :not(.caducado-msg) { opacity: .18; filter: grayscale(1); pointer-events: none; user-select: none; }
+.caducado-msg { margin: 0; font: 700 15px/1.4 var(--body); color: var(--infl); }
 .err { font-size: 13px; color: var(--infl); margin: 0; min-height: 0; font-weight: 600; }
 .result { display: grid; gap: 24px; }
 .verdict { font: 800 clamp(23px, 3.2vw, 32px)/1.15 var(--display); margin: 0; text-wrap: balance; letter-spacing: -.02em; }
@@ -144,18 +152,20 @@ button.ghost { color: var(--ink); background: transparent; border: 1px solid var
         <label for="ex">Tu caso<select id="ex">
           <option value="no">Ninguna</option>
           <option value="65">Tengo 65 años o más</option>
-          <option value="re">Compro otra vivienda habitual</option>
+          <option value="re">Compro otra vivienda</option>
         </select></label>
         <div id="reBox" hidden>
-          <label for="ri" class="eur">Lo que reinviertes en la nueva vivienda<input id="ri" inputmode="numeric" autocomplete="off"></label>
+          <label for="ri" class="eur">Precio total de la nueva vivienda, aunque la financies<input id="ri" inputmode="numeric" autocomplete="off"></label>
           <label for="rp" class="eur">Hipoteca pendiente de la que vendes<input id="rp" inputmode="numeric" autocomplete="off"></label>
-          <p class="hint">Si reinviertes menos de lo obtenido, solo queda exenta la parte proporcional. Con hipoteca, lo obtenido es la venta menos el préstamo pendiente.</p>
+          <p class="hint">Cuenta el precio entero aunque pagues parte con hipoteca, no solo tu aportación. Si la nueva cuesta menos de lo obtenido, solo queda exenta la parte proporcional; con hipoteca pendiente en la que vendes, lo obtenido es la venta menos ese préstamo. Requisitos: comprar en los dos años anteriores o posteriores a la venta y vivir en la nueva en los 12 meses siguientes.</p>
         </div>
       </fieldset>
       <p class="err" id="err" role="alert"></p>
     </form>
 
-    <section class="panel result" aria-live="polite">
+    <section class="panel result" id="res" aria-live="polite">
+      <p class="caducado-msg" id="caducado" hidden>Corrige los datos: el resultado de abajo ya no corresponde a lo que has escrito.</p>
+      <p class="ejemplo" id="ejemplo">Ejemplo ilustrativo, no una media: cambia los datos por los de tu operación</p>
       <p class="verdict" id="verdict"></p>
 
       <div class="bar-block">
@@ -169,6 +179,7 @@ button.ghost { color: var(--ink); background: transparent; border: 1px solid var
         <div class="tax"><h3>Si se descontara la inflación</h3><div class="big" id="tReal"></div><p id="tRealSub"></p></div>
       </div>
       <span class="stamp" id="stamp"></span>
+      <ul class="avisos" id="avisos"></ul>
 
       <table class="ledger" aria-label="Detalle del cálculo">
         <tbody id="ledger"></tbody>
@@ -193,9 +204,10 @@ button.ghost { color: var(--ink); background: transparent; border: 1px solid var
     </ul>
     <h2>Lo que no tiene en cuenta</h2>
     <ul>
-      <li>Los requisitos de las exenciones: que sea tu vivienda habitual (en general, tres años viviendo en ella) y que reinviertas en los dos años anteriores o posteriores a la venta. La calculadora da por hecho que los cumples.</li>
-      <li>Compras anteriores a 1995: pueden aplicar coeficientes de abatimiento (disposición transitoria 9.ª), que reducen la ganancia. Antes de 2002 el IPC es aproximado.</li>
-      <li>Otras rentas del ahorro, pérdidas que compensar, herencias (el valor de adquisición es el declarado en el impuesto de sucesiones) y el régimen foral del País Vasco y Navarra.</li>
+      <li>Los requisitos de las exenciones: que sea tu vivienda habitual (en general, tres años viviendo en ella; vale también si lo fue en algún momento de los dos años anteriores a la venta), que reinviertas en los dos años anteriores o posteriores y que vivas en la nueva en los 12 meses siguientes. La calculadora da por hecho que los cumples.</li>
+      <li>Compras anteriores a 1995: pueden aplicar coeficientes de abatimiento (disposición transitoria 9.ª), que reducen solo la parte de la ganancia generada hasta el 19 de enero de 2006. Antes de 2002 el IPC es aproximado.</li>
+      <li>Mejoras y amortizaciones: una reforma que sea mejora suma al valor de adquisición; si la vivienda estuvo alquilada, las amortizaciones lo reducen.</li>
+      <li>Otras rentas del ahorro, el mínimo personal y familiar, pérdidas que compensar, herencias (el valor de adquisición es el declarado en el impuesto de sucesiones) y el régimen foral del País Vasco y Navarra.</li>
       <li>Es una simulación divulgativa, no un cálculo de tu declaración ni asesoramiento fiscal.</li>
     </ul>
     <p>Datos: INE, IPC índice general nacional (serie IPC290751, base 2025) y variación mensual (IPC290752); escala de los arts. 66 y 76 de la Ley 35/2006 (BOE). Código y metodología: <a href="https://github.com/lpibarrondo-jpg/plusvalias-inflacion-datos">github.com/lpibarrondo-jpg/plusvalias-inflacion-datos</a>.</p>
@@ -275,6 +287,7 @@ function leer() {
            vm: $("vm").value, va: +$("va").value, vp: num($("vp").value), vg: num($("vg").value || 0),
            ex: $("ex").value, ri: num($("ri").value || 0), rp: num($("rp").value || 0) };
 }
+function esEjemplo(d) { return ["cm","ca","cp","cg","vm","va","vp","vg","ex"].every(k => String(d[k]) === String(EJEMPLO[k])); }
 function fechaTxt(k) { return MESES[+k.slice(5) - 1] + " de " + k.slice(0, 4); }
 
 let ultimoTexto = "";
@@ -291,7 +304,11 @@ function pintar() {
   else if (d.ex === "re" && (isNaN(d.ri) || isNaN(d.rp) || d.ri < 0 || d.rp < 0)) error = "Lo reinvertido y la hipoteca pendiente deben ser cantidades en euros, o 0.";
   else if (d.ex === "re" && d.rp >= d.vp - d.vg) error = "La hipoteca pendiente no puede ser mayor que lo que obtienes por la venta.";
   $("err").textContent = error;
-  if (error) return;
+  $("res").classList.toggle("caducado", !!error);
+  $("caducado").hidden = !error;
+  $("copy").disabled = !!error;
+  if (error) { ultimoTexto = ""; return; }
+  $("ejemplo").hidden = !esEjemplo(d);
 
   const r = calcular(d);
   const subida = r.coef - 1;
@@ -302,9 +319,11 @@ function pintar() {
   if (r.gNom <= 0) {
     v = `Vendes sin ganancia nominal: no pagas IRPF. Descontando la inflación, pierdes <span class="n-infl">${eur(-r.gReal)}</span> de poder adquisitivo.`;
   } else if (r.gReal <= 0) {
-    v = `Hacienda ve ${eur(r.gNom)} de ganancia, pero toda es inflación: en términos reales pierdes ${eur(-r.gReal)} y aun así pagas <span class="n-infl">${eur(r.tNow)}</span> de IRPF.`;
+    v = r.exenta >= 1
+      ? `Hacienda ve ${eur(r.gNom)} de ganancia, pero toda es inflación: en términos reales pierdes ${eur(-r.gReal)}. Al estar exenta, no pagas IRPF.`
+      : `Hacienda ve ${eur(r.gNom)} de ganancia, pero toda es inflación: en términos reales pierdes ${eur(-r.gReal)} y aun así pagas <span class="n-infl">${eur(r.tNow)}</span> de IRPF.`;
   } else {
-    v = `De tus ${eur(r.gNom)} de ganancia, <span class="n-infl">${eur(Math.min(r.infl, r.gNom))}</span> son inflación (${pct(parteInfl)}). Lo que de verdad ganas son <span class="n-real">${eur(r.gReal)}</span>.`;
+    v = `De tus ${eur(r.gNom)} de ganancia, <span class="n-infl">${eur(Math.min(r.infl, r.gNom))}</span> son inflación (${pct(parteInfl)}). Lo que de verdad ganas son <span class="n-real">${eur(r.gReal)}</span>.` + (r.exenta >= 1 ? " Al estar exenta, no pagas IRPF." : "");
   }
   $("verdict").innerHTML = v;
 
@@ -314,7 +333,7 @@ function pintar() {
   $("segI").style.width = wI + "%";
   $("segR").style.width = (total > 0 ? 100 - wI : 0) + "%";
   $("barTitle").textContent = total > 0 ? `Ganancia que ve Hacienda: ${eur(total)}` : "Sin ganancia nominal";
-  $("barPct").textContent = total > 0 ? `${pct(parteInfl)} es inflación` : "";
+  $("barPct").textContent = total > 0 ? (r.gReal <= 0 ? "Toda es inflación, y más" : `${pct(parteInfl)} es inflación`) : "";
   $("bar").setAttribute("aria-label", total > 0 ? `De ${eur(total)} de ganancia, ${pct(parteInfl)} es inflación` : "Sin ganancia");
 
   // Impuestos
@@ -328,7 +347,7 @@ function pintar() {
   if (r.gNom <= 0) sello = "Sin IRPF por esta venta";
   else if (r.exenta >= 1) sello = "Exenta: no pagas IRPF por esta venta";
   else if (r.gReal <= 0) sello = `Pagas ${eur(r.tNow)} sin ganar nada en términos reales`;
-  else sello = `${eur(extra)} de IRPF por inflación · ${pct(r.tNow / r.gReal, 1)} de tu ganancia real`;
+  else sello = `${eur(extra)} de tu IRPF (${pct(extra / r.tNow)}) se debe a la inflación`;
   $("stamp").textContent = sello;
 
   // Desglose
@@ -350,6 +369,13 @@ function pintar() {
   if (r.aprox) avisos += " Antes de 2002 el índice se reconstruye con las variaciones mensuales oficiales redondeadas: el resultado es aproximado.";
   if (d.ca < 1995) avisos += " Compra anterior a 1995: podrían aplicarse coeficientes de abatimiento que reducen la ganancia; esta calculadora no los aplica.";
   $("ipcInfo").textContent = avisos;
+
+  const av = [];
+  if (d.ca < 1995) av.push(["fuerte", "Compra anterior a 1995: pueden aplicarse coeficientes de abatimiento, que reducen la parte de la ganancia generada hasta el 19 de enero de 2006. Esta calculadora no los aplica, así que tu IRPF real puede ser menor."]);
+  if (r.aprox) av.push(["", "Antes de 2002 el IPC es aproximado."]);
+  av.push(["", "Es el IRPF de régimen común. Si resides en el País Vasco o Navarra, tu impuesto es otro: en Álava, Bizkaia y Gipuzkoa el precio de compra se actualiza."]);
+  av.push(["", "No incluye mejoras (suman al valor de adquisición) ni amortizaciones si estuvo alquilada (lo restan), ni otras rentas del ahorro o pérdidas que compensar."]);
+  $("avisos").innerHTML = av.map(([c, t]) => `<li${c ? ` class="${c}"` : ""}>${t}</li>`).join("");
 
   ultimoTexto = r.gNom > 0
     ? `Compré en ${r.pC.txt} por ${eur(r.adq)} y vendo en ${r.pV.txt} por ${eur(r.trans)}. Hacienda ve ${eur(r.gNom)} de ganancia, pero ${eur(Math.min(r.infl, r.gNom))} (${pct(parteInfl)}) son solo inflación. IRPF: ${eur(r.tNow)}; descontando la inflación serían ${eur(r.tReal)}.`

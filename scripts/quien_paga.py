@@ -44,7 +44,7 @@ def grafico(fil, res):
         ax.bar(i, f["personas"] / 1e6, width=0.7, color=(NARANJA if f["tramo"] in MEDIOS else CLARO) if bajo else RAMPA[1], zorder=3)
         ax.text(i, f["personas"] / 1e6 + 0.03, f"{es(f['personas'] / 1e6, 2)} M", ha="center", va="bottom", fontsize=11,
                 color=TINTA, fontweight="bold" if bajo else "normal")
-        sub = f"{es(f['interes_medio'])} €" + (f"\n{es(f['irpf_19_medio'])} € IRPF" if f["tramo"] not in ("(0 - 1,5]", "(1,5 - 6]", "(6 - 12]") else "\nIRPF: depende")
+        sub = f"{es(f['interes_medio'])} €" + (f"\n{es(f['irpf_19_medio'])} € IRPF" if f["tramo"] not in ("(0 - 1,5]", "(1,5 - 6]", "(6 - 12]") else "\nIRPF: varía")
         ax.text(i, -0.135, sub, transform=ax.get_xaxis_transform(),
                 ha="center", va="top", fontsize=10, color=MUTED, linespacing=1.3)
     ax.set_xticks(list(x), [ETQ[f["tramo"]] for f in fil], fontsize=10.2)
@@ -61,7 +61,7 @@ def grafico(fil, res):
              f"En 2024, {es(res['total_personas'] / 1e6, 1)} millones de declaraciones del IRPF incluyeron intereses. "
              f"{es(res['hasta30_personas'] / 1e6, 1)} millones eran de rentas de 30.000 € o menos (con el {es(res['hasta30_importe'] / res['total_importe'] * 100, 1)} % del importe).\n"
              f"Solo en las de 12.000 a 30.000 € ({es(res['medios_personas'] / 1e6, 2)} millones), los intereses sumaron {es(res['medios_importe'] / 1e6)} millones "
-             f"y el IRPF, al menos {es(res['medios_importe'] * 0.19 / 1e6)} millones, en un año en que\n"
+             f"y el IRPF al 19 %, unos {es(res['medios_importe'] * 0.19 / 1e6)} millones, en un año en que\n"
              "el depósito a plazo medio pagaba un 2,09 % con la inflación en el 2,8 %. Bajo cada tramo: interés medio declarado e IRPF al 19 %.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: AEAT, Estadística de los declarantes del IRPF 2024, partida 027 (intereses de cuentas, depósitos y activos financieros en general), por tramos\n"

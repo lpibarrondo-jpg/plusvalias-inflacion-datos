@@ -38,7 +38,7 @@ def grafico(filas):
     irpf = [f["irpf_19"] / 1e6 for f in filas]
     ax.bar(x, a, width=0.62, color=RAMPA[0], label="Intereses de cuentas, depósitos y otros activos", zorder=3)
     ax.bar(x, b, bottom=a, width=0.62, color=RAMPA[1], label="Letras del Tesoro", zorder=3)
-    ax.bar(x, irpf, width=0.3, color=NARANJA, label="IRPF sobre esos intereses (al 19 %, mínimo)", zorder=4)
+    ax.bar(x, irpf, width=0.3, color=NARANJA, label="IRPF sobre esos intereses (estimado al 19 %)", zorder=4)
     for f, xi, tot, ir in zip(filas, x, [p + q for p, q in zip(a, b)], irpf):
         ax.text(xi, tot + 90, f"{es(tot)} M€", ha="center", va="bottom", fontsize=11, color=TINTA2)
         ax.text(xi, ir + 60, f"{es(ir, 1)}", ha="center", va="bottom", fontsize=10.5, color=NARANJA, fontweight="bold")
@@ -60,7 +60,7 @@ def grafico(filas):
     ax.legend(loc="upper left", frameon=False, fontsize=10.5)
     p = [f for f in filas if f["ejercicio"] >= 2021]
     tot = sum(f["total_intereses"] for f in p) / 1e6; ir = sum(f["irpf_19"] for f in p) / 1e6
-    fig.text(0.04, 0.955, f"2021-2024: al menos {es(ir)} millones de IRPF por intereses,\nen años en que el depósito medio perdió frente a la inflación",
+    fig.text(0.04, 0.955, f"2021-2024: unos {es(round(ir, -2))} millones de IRPF por intereses (al 19 %),\nen años en que el depósito medio perdió frente a la inflación",
              fontsize=19, fontweight="bold", linespacing=1.25, ha="left", va="top")
     fig.text(0.04, 0.86,
              f"Los declarantes del IRPF ingresaron {es(tot)} millones de euros en intereses y Letras del Tesoro en esos cuatro años. "
@@ -70,7 +70,7 @@ def grafico(filas):
              "2019 y 2020 se muestran solo como referencia: el total y el IRPF del titular son de 2021-2024.",
              fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
     pie(fig, "Fuente: AEAT, Estadística de los declarantes del IRPF 2019-2024, partidas 027 y 030, total del territorio de régimen común (sin País Vasco ni Navarra). "
-             "IRPF estimado al\n19 %, el tipo mínimo del ahorro: cota inferior. No incluye las retenciones del 19 % de quienes no declaran. "
+             "IRPF estimado al\n19 %, el tipo mínimo del ahorro: es una estimación, no un mínimo exacto (el mínimo personal o la compensación de pérdidas pueden rebajarlo; los tramos del 21-23 % lo elevan). No incluye las retenciones del 19 % de quienes no declaran. "
              "Tipo medio de los depósitos a plazo de hogares, saldos vivos\n(Banco de España, cuadro 19.10); IPC medio anual (INE). "
              f"Datos y código: {REPO}")
     fig.savefig(SALIDA / "11_intereses_irpf_inflacion.png")

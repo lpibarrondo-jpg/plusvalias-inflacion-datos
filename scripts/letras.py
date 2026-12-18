@@ -75,7 +75,7 @@ def grafico(filas, hog):
     ys = [f["real_despues_irpf"] * 100 for f in filas]
     ax.bar(xs, ys, width=0.78, color=[COL[f["categoria"]] for f in filas], zorder=3)
     ax.axhline(0, color=TINTA, lw=1.2, zorder=4)
-    ax.set_ylim(min(ys) - 0.3, 2.9); ax.set_yticks([-3, -2, -1, 0, 1])
+    ax.set_ylim(min(ys) - 0.3, 3.7); ax.set_yticks([-3, -2, -1, 0, 1])
     etiquetas = []
     for k, f in enumerate(filas):
         d = date.fromisoformat(f["fecha_subasta"])

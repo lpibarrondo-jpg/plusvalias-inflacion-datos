@@ -76,48 +76,45 @@ def color(f):
     if f["categoria"] == "paga con pérdida real": return NARANJA, "#ffffff"
     v = f["irpf_sobre_ganancia_real"]
     for lim, c, _ in CORTES:
-        if v < lim: return c, (TINTA if c == RAMPA[0] else "#ffffff")
+        # Texto oscuro sobre los dos azules claros y blanco sobre los oscuros, para que se lea el número.
+        if v < lim: return c, (TINTA if c in (RAMPA[0], RAMPA[1]) else "#ffffff")
 
 def grafico(filas, ult):
-    fig, ax = plt.subplots(figsize=(12, 11.5), dpi=150)
-    fig.subplots_adjust(left=0.2, right=0.97, top=0.745, bottom=0.14)
+    # Versión legible en el móvil: una sola cifra por casilla, en grande; los ejemplos de Madrid van en el texto.
+    fig, ax = plt.subplots(figsize=(12, 12.6), dpi=150)
+    fig.subplots_adjust(left=0.19, right=0.97, top=0.80, bottom=0.17)
     nf, nc = len(CIUDADES), len(ANIOS)
     for i, c in enumerate(CIUDADES):
         for j, y in enumerate(ANIOS):
             f = next(f for f in filas if f["ciudad"] == c and f["anio_compra"] == y)
             bg, fg = color(f)
-            ax.add_patch(plt.Rectangle((j - 0.48, i - 0.46), 0.96, 0.92, color=bg, lw=0))
-            if f["categoria"] == "sin ganancia": txt = "vale menos euros:\nsin IRPF"
-            elif f["categoria"] == "paga con pérdida real": txt = f"pierde y paga\n{es(f['irpf'])} €"
-            elif f["irpf_sobre_ganancia_real"] >= 1: txt = f"gana {es(f['ganancia_real'])} € reales\ny paga {es(f['irpf'])} €"
+            ax.add_patch(plt.Rectangle((j - 0.47, i - 0.44), 0.94, 0.88, color=bg, lw=0))
+            if f["categoria"] == "sin ganancia": txt = "—"
+            elif f["categoria"] == "paga con pérdida real": txt = "pierde"
+            elif f["irpf_sobre_ganancia_real"] >= 1: txt = ">100 %"
             else: txt = f"{es(f['irpf_sobre_ganancia_real'] * 100)} %"
-            ax.text(j, i, txt, ha="center", va="center", fontsize=11 if "\n" not in txt else 9.5, color=fg,
-                    fontweight="bold" if f["categoria"] == "paga con pérdida real" else "normal", linespacing=1.2)
+            ax.text(j, i, txt, ha="center", va="center", fontsize=16, color=fg,
+                    fontweight="bold" if f["categoria"] != "sin ganancia" else "normal")
     ax.set_xlim(-0.5, nc - 0.5); ax.set_ylim(nf - 0.5, -0.5)
     ax.set_xticks(range(nc), [str(y) for y in ANIOS]); ax.xaxis.tick_top()
-    ax.set_xlabel("Año de compra", fontsize=11.5, labelpad=10); ax.xaxis.set_label_position("top")
+    ax.set_xlabel("Año de compra", fontsize=13.5, labelpad=10); ax.xaxis.set_label_position("top")
     ax.set_yticks(range(nf), [NOMBRES.get(c, c) for c in CIUDADES])
-    ax.tick_params(length=0, labelsize=11.5, colors=TINTA2)
+    ax.tick_params(length=0, labelsize=15, colors=TINTA)
     for s in ax.spines.values(): s.set_visible(False)
-    mad = {f["anio_compra"]: f for f in filas if f["ciudad"] == "Madrid"}
-    fig.text(0.04, 0.955, "Sobre el papel, el IRPF cobra un 19-23 %. Sobre lo que de verdad ganas, mucho más",
-             fontsize=19.5, fontweight="bold", ha="left", va="top")
-    fig.text(0.04, 0.905,
-             f"IRPF dividido entre la ganancia real (descontada la inflación) al vender hoy un piso de {M2} m² al precio medio tasado de cada ciudad.\n"
-             "Naranja: el precio sube en euros pero no tanto como la inflación; el vendedor pierde poder adquisitivo y paga IRPF igual.\n"
-             f"Madrid, comprado en 2019 por {es(mad[2019]['precio_compra'])} € y vendido por {es(mad[2019]['precio_venta'])} €: "
-             f"el IRPF ({es(mad[2019]['irpf'])} €) se lleva el {es(mad[2019]['irpf_sobre_ganancia_real'] * 100)} % de lo ganado de verdad.\n"
-             f"Madrid, comprado en 2007 por {es(mad[2007]['precio_compra'])} € y vendido por {es(mad[2007]['precio_venta'])} €: "
-             f"pierde poder adquisitivo y paga {es(mad[2007]['irpf'])} € de IRPF.",
-             fontsize=11.5, color=TINTA2, ha="left", va="top", linespacing=1.5)
-    hand = [Patch(facecolor=c, label=l) for _, c, l in CORTES] + [Patch(facecolor=NARANJA, label="Pierde y paga"),
-                                                                    Patch(facecolor=GRIS, label="Sin ganancia en euros")]
-    ax.legend(handles=hand, loc="upper left", bbox_to_anchor=(-0.17, -0.01), ncol=6, frameon=False, fontsize=10,
-              handlelength=1.2, handleheight=1.2, columnspacing=1.2)
+    fig.text(0.04, 0.965, "Sobre el papel, el IRPF cobra un 19-23 %.\nSobre lo que de verdad ganas, mucho más",
+             fontsize=24, fontweight="bold", ha="left", va="top", linespacing=1.15)
+    fig.text(0.04, 0.885,
+             f"% de la ganancia real (descontada la inflación) que se lleva el IRPF al vender\n"
+             f"en {ult[:4]} un piso de {M2} m² al valor tasado medio de cada ciudad, según el año de compra.",
+             fontsize=14, color=TINTA2, ha="left", va="top", linespacing=1.45)
+    hand = [Patch(facecolor=c, label=l) for _, c, l in CORTES] + [Patch(facecolor=NARANJA, label="Pierde poder adquisitivo y paga"),
+                                                                    Patch(facecolor=GRIS, label="Vale menos euros: sin IRPF")]
+    ax.legend(handles=hand, loc="upper left", bbox_to_anchor=(-0.2, -0.008), ncol=3, frameon=False, fontsize=11,
+              handlelength=1.2, handleheight=1.2, columnspacing=1.6)
     pie(fig, f"Fuente: Ministerio de Vivienda y Agenda Urbana, valor tasado medio de la vivienda libre (compra: media del año; venta: {ult[:4]} T{ult[-1]}); INE (IPC). "
-             "Valor de tasación,\nno precio de venta; media de cada ciudad, no de cada piso. IRPF: escala del ahorro 2026, sin gastos ni exenciones. "
-             "Ganancias reales en euros de la fecha de venta.\n"
-             f"Palma 2007: la ganancia real es casi nula, por eso el IRPF la multiplica. Datos y código: {REPO}")
+             "Valor de tasación, no precio de venta; media de cada ciudad, no de cada piso. IRPF: escala del ahorro 2026, sin gastos ni exenciones. "
+             "Ganancias reales en euros de la fecha de venta. "
+             f"Palma 2007: la ganancia real es casi nula (unos 1.300 €), por eso el IRPF la supera. Datos y código: {REPO}")
     fig.savefig(SALIDA / "08_ciudades_irpf_sobre_ganancia_real.png")
     plt.close(fig)
 

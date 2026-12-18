@@ -63,7 +63,7 @@ def grafico(filas):
                 color=NARANJA if r < 0 else RAMPA[2])
     ax.axhline(0.5, color=GRID, lw=1, ls="--")
     ax.set_yticks(y, [f["escenario"] for f in filas]); ax.tick_params(axis="y", length=0, labelsize=11.5, colors=TINTA2)
-    ax.set_xlim(0, tope * 1.18); ax.set_xticks([])
+    ax.set_xlim(0, tope * 1.32); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
     ax.text(1.03, len(filas) - 0.35, "Resultado real", transform=ax.get_yaxis_transform(), fontsize=10.5, color=MUTED, va="bottom")
     ax.text(0, len(filas) - 0.35, "IRPF a pagar", fontsize=10.5, color=MUTED, va="bottom")

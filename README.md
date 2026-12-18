@@ -261,6 +261,15 @@ Revisión del 10-12-2026 (Muse): `auditorias/2026-12-10_revision_muse.md`. Recal
 - Calculadora: periodos (año y trimestre) y exenciones, como se explica en su sección.
 - No se adoptó el cambio de 2.202 a 2.203 M€: 11.591 × 19 % = 2.202,3; la diferencia venía del redondeo de las etiquetas.
 
+Auditoría del 18-12-2026 (fiscal, calculadora y gráficos): `auditorias/2026-12-18_auditoria_fiscal_calculadora_graficos.md`. Recalculó los ejemplos y probó la calculadora en vivo; no encontró errores que invaliden las cifras. Cambios incorporados:
+
+- Los 2.202 M€ de IRPF por intereses se presentan como estimación al 19 % («unos 2.200 millones»), no como cota inferior: el mínimo personal y familiar y la compensación de pérdidas pueden rebajar la cuota de algunos ahorradores, y los tramos del 21-23 % y los no declarantes la elevan (artículo y gráficos 9 y 11).
+- Supuestos junto a los titulares: vivienda con valores medios de tasación y sin exenciones; bolsa con el IBEX sin dividendos. La metodología indica que los tipos suponen que la ganancia es la única renta del ahorro y que el mínimo personal está cubierto por otras rentas, y que no se incluyen mejoras ni amortizaciones.
+- Matices: el abatimiento solo reduce la ganancia generada hasta el 19-1-2006; el IRPF aplicable depende de la residencia del vendedor (Álava); los 17 territorios de régimen común incluyen Ceuta y Melilla; la objeción de la hipoteca queda como discutible; el ejemplo de la pensionista aclara que −215 € es la cuenta en euros de final de año (−210 € en euros de principios de año).
+- Calculadora: el sello ya no mezcla numeradores (ahora «X € de tu IRPF (Y %) se debe a la inflación»); el resultado se atenúa y no se puede copiar si los datos dejan de ser válidos; el ejemplo por defecto se rotula como ejemplo; avisos junto al resultado (abatimiento si la compra es anterior a 1995, régimen foral, mejoras y amortizaciones); el campo de reinversión pide el precio total de la nueva vivienda aunque se financie, con los requisitos de plazo; «toda es inflación, y más» cuando la inflación supera la ganancia; frase correcta para ventas exentas; desplegables sin cortes.
+- Gráficos: el texto secundario se agranda un 18 % para el móvil (`ESCALA_TEXTO` en `graficos.py`, con reajuste automático de líneas y ejes); el mapa de calor de las 15 ciudades muestra una sola cifra por casilla; el gráfico de los 1.000 € arranca el eje en cero; en el artículo, cada gráfico se abre a tamaño completo.
+- No adoptado: el 50 % de inclusión de las plusvalías en Portugal (tangencial al argumento) y la diferencia de 1 € entre 82.114 y 82.115 € (redondeo de los gastos en la calculadora).
+
 ## Notas de metodología
 
 - **Cambio de base.** Desde enero de 2026 el INE publica el IPC en base 2025. Es un cambio de escala: las tasas de variación no cambian respecto a bases anteriores.
